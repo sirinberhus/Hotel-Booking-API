@@ -21,10 +21,10 @@ class RoomFactory extends Factory
 
         return [
             'hotel_id' => Hotel::factory(),
-            'room_number' => $this->unique()->numberBetween(100, 999),
-            'type' => $this->faker->randomElement($types),
-            'price' => $this->faker->randomFloat(2, 50, 800),
-            'status' => $this->faker->boolean(70) ? 'available' : 'booked',
+            'room_number' => fake()->unique()->numberBetween(100, 999),
+            'type' => fake()->randomElement($types),
+            'price' => fake()->randomFloat(2, 50, 800),
+            'status' => 'available',
         ];
     }
 }

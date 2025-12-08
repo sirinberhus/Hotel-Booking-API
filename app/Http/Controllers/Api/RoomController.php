@@ -36,11 +36,10 @@ class RoomController extends Controller
         }
 
         $perPage = (int) request('per_page', 15);
-        $rooms = $query->paginate($perPage);
+        $rooms = $query->orderBy('id', 'asc')->paginate($perPage);
 
-      return response()->json([
-            'data' => RoomResource::collection($rooms),
-        ], 200);
+      return response()->json(
+            RoomResource::collection($rooms)->response()->getData(true), 200);
 
     }
 
@@ -74,7 +73,7 @@ class RoomController extends Controller
     public function update(UpdateRoomRequest $request, string $id): JsonResponse
     {
         $room = Room::findOrFail($id);
-        $room->update($request->validated);
+        $room->update($request->validated());
 
         return (new RoomResource($room))
         ->response()

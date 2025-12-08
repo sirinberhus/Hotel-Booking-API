@@ -19,9 +19,8 @@ class HotelController extends Controller
         $perPage = (int) request('per_page', 15);
         $hotels = Hotel::latest()->paginate($perPage);
 
-        return response()->json([
-            'data' => HotelResource::collection($hotels),
-        ], 200);
+        return response()->json(
+        HotelResource::collection($hotels)->response()->getData(true), 200);
     }
 
     /**

@@ -23,7 +23,7 @@ class UpdateRoomRequest extends FormRequest
      */
     public function rules(): array
     {
-        $roomId = $this->route('room');
+        $roomId = $this->route('id');
         $room = Room::findOrFail($roomId);
 
         return [

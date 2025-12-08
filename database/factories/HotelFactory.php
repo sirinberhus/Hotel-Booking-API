@@ -17,9 +17,9 @@ class HotelFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => $this->faker->company() . ' Hotel',
-            'location' => $this->faker->city() . ', ' . $this->faker()->country,
-            'rating' => $this->faker->randomFloat(1, 1, 5),
+            'name' => fake()->company() . ' Hotel',
+            'location' => fake()->city() . ', ' . fake()->country,
+            'rating' => fake()->randomFloat(1, 1, 5),
         ];
     }
 }

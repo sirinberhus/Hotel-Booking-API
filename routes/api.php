@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\HotelController;
+use App\Http\Controllers\Api\ReservationController;
 use App\Http\Controllers\Api\RoomController;
 use App\Models\Room;
 use Illuminate\Http\Request;
@@ -33,3 +34,11 @@ Route::post('/rooms', [RoomController::class, 'store']);
 Route::get('/rooms/{id}', [RoomController::class, 'show']);
 Route::put('/rooms/{id}', [RoomController::class, 'update']);
 Route::delete('/rooms/{id}', [RoomController::class, 'destroy']);
+/**
+ * Reservation Routes 
+ */
+Route::get('/reservations', [ReservationController::class, 'index']);
+Route::post('/reservations', [ReservationController::class, 'store']);
+Route::get('/reservations/{id}', [ReservationController::class, 'show']);
+Route::put('/reservations/{id}', [ReservationController::class, 'update']);
+Route::delete('/reservations/{id}', [ReservationController::class, 'destroy']);
