@@ -65,7 +65,7 @@ Copy the example environment file.
 ```bash
 cp .env.example .env
 ```
-Now, open the .env file and configure your database credentials and other settings.
+Now, open the .env file and configure your database credentials (DB_DATABASE, DB_USERNAME, DB_PASSWORD).
 
 ### 3. Start Containers
 Build and start the application in detached mode.
