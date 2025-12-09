@@ -48,7 +48,7 @@ class ReservationController extends Controller
         );
 
         $reservation->refresh()->load('room.hotel');
-         $reservation->room->refresh(); 
+        $reservation->room->refresh(); 
 
         return (new ReservationResource($reservation))
             ->response()

@@ -54,23 +54,4 @@ class Reservation extends Model
                   });
             });
     }
-
-      /**
-     * Model Events
-     * Automatically dispatch events when reservation is created or cancelled
-     */
-    protected static function booted()
-    {
-        // When a reservation is created → mark room as booked
-        static::created(function ($reservation) {
-            event(new ReservationCreated($reservation));
-        });
-
-        // When a reservation status changes to cancelled → mark room as available
-        static::updated(function ($reservation) {
-            if ($reservation->wasChanged('status') && $reservation->status === 'cancelled') {
-                event(new ReservationCancelled($reservation));
-            }
-        });
-    }
 }

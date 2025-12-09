@@ -94,8 +94,6 @@ class ReservationService
 
             $reservation->update($data);
 
-            // event(new ReservationCancelled($reservation));
-
             return $reservation->refresh();
         });
     }
@@ -108,12 +106,12 @@ class ReservationService
         DB::transaction(function () use ($reservation) {
             // Lock the target room
             Room::query()
-                ->where('id', $reservation->id)
+                ->where('id', $reservation->room_id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
             $reservation->update(['status' => 'cancelled']);
-            
+
             event(new ReservationCancelled($reservation));
         });
     }

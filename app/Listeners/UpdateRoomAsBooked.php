@@ -13,5 +13,9 @@ class UpdateRoomAsBooked
         $reservation->room->update([
             'status' => 'booked'
         ]);
+
+        if ($event->reservation->room) {
+            $event->reservation->room->status = 'booked';
+        }
     }
 }
