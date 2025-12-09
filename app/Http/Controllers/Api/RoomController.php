@@ -9,12 +9,13 @@ use App\Http\Resources\RoomResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Models\Room;
+use Illuminate\Http\Response;
 
 class RoomController extends Controller
 {
     /**
      * GET /rooms
-     * Fiters: hotel_id, start_date & end_date 
+     * Fiters: hotel_id, start_date & end_date
      */
     public function index(Request $request): JsonResponse
     {
@@ -35,11 +36,14 @@ class RoomController extends Controller
             });
         }
 
-        $perPage = (int) request('per_page', 15);
+        $perPage = (int)request('per_page', config('settings.pagination_default_per_page'));
         $rooms = $query->orderBy('id', 'asc')->paginate($perPage);
 
-      return response()->json(
-            RoomResource::collection($rooms)->response()->getData(true), 200);
+        return response()->json(
+            RoomResource::collection($rooms)
+            ->response()
+            ->getData(true)
+        );
 
     }
 
@@ -48,48 +52,46 @@ class RoomController extends Controller
      */
     public function store(StoreRoomRequest $request): JsonResponse
     {
-        $room = Room::create($request->validated());
-        
+        $room = Room::query()->create($request->validated());
+
         return (new RoomResource($room))
-        ->response()
-        ->setStatusCode(201);
+            ->response()
+            ->setStatusCode(Response::HTTP_CREATED);
     }
 
     /**
      * GET /rooms/{id}
      */
-    public function show(string $id): JsonResponse
+    public function show(int $id): JsonResponse
     {
-        $room = Room::with('hotel')->findOrFail($id);
+        $room = Room::query()->with('hotel')->findOrFail($id);
 
         return (new RoomResource($room))
-        ->response()
-        ->setStatusCode(200);
+            ->response()
+            ->setStatusCode(Response::HTTP_OK);
     }
 
     /**
      * PUT /rooms/{id}
      */
-    public function update(UpdateRoomRequest $request, string $id): JsonResponse
+    public function update(UpdateRoomRequest $request, int $id): JsonResponse
     {
-        $room = Room::findOrFail($id);
+        $room = Room::query()->findOrFail($id);
         $room->update($request->validated());
 
         return (new RoomResource($room))
-        ->response()
-        ->setStatusCode(200);
+            ->response()
+            ->setStatusCode(Response::HTTP_OK);
     }
 
     /**
      * Delete /rooms/{id}
      */
-    public function destroy(string $id): JsonResponse
+    public function destroy(int $id): Response
     {
-        $room = Room::findOrFail($id);
+        $room = Room::query()->findOrFail($id);
         $room->delete();
 
-        return response()->json([
-            'message' => 'Room deleted successfully',
-        ]);
+        return response(status: Response::HTTP_NO_CONTENT);
     }
 }

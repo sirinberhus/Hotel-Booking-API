@@ -27,13 +27,13 @@ class StoreRoomRequest extends FormRequest
             'room_number' => [
                 'required',
                 'string',
-                 Rule::unique('rooms')->where(function ($query) {
+                Rule::unique('rooms')->where(function ($query) {
                     return $query->where('hotel_id', $this->hotel_id);
-                 })
-                ],
-                'type' => 'required|string|max:50', 
-                'price' => 'required|numeric|min:0',
-                'status' => 'nullable|in:available,booked',
+                })
+            ],
+            'type' => 'required|string|max:50',
+            'price' => 'required|numeric|min:0',
+            'status' => 'nullable|in:available,booked',
         ];
     }
 }

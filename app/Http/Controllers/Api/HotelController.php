@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateHotelRequest;
 use App\Http\Resources\HotelResource;
 use App\Models\Hotel;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 
 class HotelController extends Controller
 {
@@ -16,11 +17,14 @@ class HotelController extends Controller
      */
     public function index(): JsonResponse
     {
-        $perPage = (int) request('per_page', 15);
-        $hotels = Hotel::latest()->paginate($perPage);
+        $perPage = (int)request('per_page', config('settings.pagination_default_per_page'));
+        $hotels = Hotel::query()->latest()->paginate($perPage);
 
         return response()->json(
-        HotelResource::collection($hotels)->response()->getData(true), 200);
+            HotelResource::collection($hotels)
+                ->response()
+                ->getData(true)
+        );
     }
 
     /**
@@ -29,51 +33,50 @@ class HotelController extends Controller
      */
     public function store(StoreHotelRequest $request): JsonResponse
     {
-        $hotel = Hotel::create($request->validated());
+        $hotel = Hotel::query()->create($request->validated());
 
         return (new HotelResource($hotel))
-        ->response()
-        ->setStatusCode(201, 'Hotel created succesfully');
+            ->response()
+            ->setStatusCode(Response::HTTP_CREATED);
     }
 
     /**
      * GET /hotels/{id}
      * Show one hotel
      */
-    public function show(string $id): JsonResponse
+    public function show(int $id): JsonResponse
     {
-        $hotel = Hotel::findOrFail($id);
+        $hotel = Hotel::query()->with('rooms')->findOrFail($id);
 
         return (new HotelResource($hotel))
-        ->response()
-        ->setStatusCode(200);
+            ->response()
+            ->setStatusCode(Response::HTTP_OK);
     }
 
     /**
      * PUT /hotels/{id}
      * update a hotel
      */
-    public function update(UpdateHotelRequest $request, $id): JsonResponse
+    public function update(UpdateHotelRequest $request, int $id): JsonResponse
     {
-        $hotel  =Hotel::findOrFail($id);
+        $hotel = Hotel::query()->findOrFail($id);
+
         $hotel->update($request->validated());
 
         return (new HotelResource($hotel))
-        ->response()
-        ->setStatusCode(200, 'Hotel updated successfully');
+            ->response()
+            ->setStatusCode(Response::HTTP_OK);
     }
 
     /**
      * Delete /hotels/{id}
      * Delete a hotel
      */
-    public function destroy($id): JsonResponse
+    public function destroy(int $id): Response
     {
-        $hotel = Hotel::findOrFail($id);
+        $hotel = Hotel::query()->findOrFail($id);
         $hotel->delete();
 
-        return response()->json([
-            'message' => 'Hotel deleted successfully',
-        ], 200);
+        return response(status: Response::HTTP_NO_CONTENT);
     }
 }

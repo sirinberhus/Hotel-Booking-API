@@ -18,11 +18,10 @@ class HotelResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'location' => $this->location,
-            'rating' => (float) $this->rating,
-            'created_at' => $this->created_at?->toDateTimeString(),
-            'updated_at' => $this->updated_at?->toDateTimeString(),
-        //  'rooms' => RoomResource::collection($this->whenLoaded('rooms')),
-
+            'rating' => (float)$this->rating,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'rooms' => RoomResource::collection($this->whenLoaded('rooms')),
         ];
     }
 }

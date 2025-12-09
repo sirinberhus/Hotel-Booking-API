@@ -28,7 +28,7 @@ class EventServiceProvider extends ServiceProvider
             UpdateRoomAsBooked::class,
         ],
 
-        // When cancell reservation -> RUN updateRoomAsAvailable
+        // When cancel reservation -> RUN updateRoomAsAvailable
         ReservationCancelled::class => [
             UpdateRoomAsAvailable::class,
         ],

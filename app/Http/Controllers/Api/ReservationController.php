@@ -9,33 +9,32 @@ use App\Http\Resources\ReservationResource;
 use App\Models\Reservation;
 use App\Services\ReservationService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class ReservationController extends Controller
 {
-    protected ReservationService $reservationService;
-
-    public function __construct(ReservationService $reservationService) 
+    public function __construct(protected ReservationService $reservationService)
     {
-       $this->reservationService = $reservationService;
     }
 
     /**
      * GET /reservations
      */
-    public function index(Request $request): JsonResponse
+    public function index(): JsonResponse
     {
-        $perPage = (int) request('per_page', 15);
+        $perPage = (int)request('per_page', config('settings.pagination_default_per_page'));
 
-        $reservations = Reservation::with('room.hotel')
-        ->latest()
-        ->paginate($perPage);
+        $reservations = Reservation::query()
+            ->with('room.hotel')
+            ->latest()
+            ->paginate($perPage);
 
-        return response()->json(
-            ReservationResource::collection($reservations)
-            ->response()
-            ->getData(true)
-        );
+        return response()
+            ->json(
+                ReservationResource::collection($reservations)
+                    ->response()
+                    ->getData(true)
+            );
 
     }
 
@@ -48,29 +47,32 @@ class ReservationController extends Controller
             $request->validated()
         );
 
+        $reservation->refresh()->load('room.hotel');
+         $reservation->room->refresh(); 
+
         return (new ReservationResource($reservation))
-        ->response()
-        ->setStatusCode(201);
+            ->response()
+            ->setStatusCode(Response::HTTP_CREATED);
     }
 
     /**
      * GET /reservations/{id}
      */
-    public function show(string $id)
+    public function show(int $id): JsonResponse
     {
-        $reservation = Reservation::with(['room.hotel'])->findOrFail($id);
+        $reservation = Reservation::query()->with(['room.hotel'])->findOrFail($id);
 
         return (new ReservationResource($reservation))
-        ->response()
-        ->setStatusCode(200);
+            ->response()
+            ->setStatusCode(Response::HTTP_OK);
     }
 
     /**
      * PUT /reservations/{id}
      */
-    public function update(UpdateReservationRequest $request, string $id): JsonResponse
+    public function update(UpdateReservationRequest $request, int $id): JsonResponse
     {
-        $reservation = Reservation::findOrFail($id);
+        $reservation = Reservation::query()->findOrFail($id);
 
         $updateReservation = $this->reservationService->updateReservation(
             $reservation,
@@ -78,21 +80,19 @@ class ReservationController extends Controller
         );
 
         return (new ReservationResource($updateReservation))
-        ->response()
-        ->setStatusCode(200);
+            ->response()
+            ->setStatusCode(Response::HTTP_OK);
     }
 
     /**
      * DELETE /reservations/{id}
      */
-    public function destroy(string $id): JsonResponse
+    public function destroy(int $id): Response
     {
-        $reservation = Reservation::findOrFail($id);
+        $reservation = Reservation::query()->findOrFail($id);
 
         $this->reservationService->cancelReservation($reservation);
 
-        return response()->json([
-            'message' => 'Reservation cancelled successfully',
-        ], 200);
+        return response(status: Response::HTTP_OK);
     }
 }

@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Events\ReservationCancelled;
 use App\Events\ReservationCreated;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Reservation extends Model
 {
@@ -23,7 +25,7 @@ class Reservation extends Model
     /**
      * Relationship: A reservation belongs to a room
      */
-    public function room()
+    public function room(): BelongsTo
     {
         return $this->belongsTo(Room::class);
     }
@@ -34,7 +36,7 @@ class Reservation extends Model
      * This logic is essential when checking room availability.
      * It finds all reservations that conflict with a given date range.
      */
-    public function scopeOverlapping($query, $start, $end)
+    public function scopeOverlapping(Builder $query, string $start, string $end): Builder
     {
         return $query->where('status', '!=', 'cancelled')
             ->where(function ($q) use ($start, $end) {
@@ -53,7 +55,7 @@ class Reservation extends Model
             });
     }
 
-    /**
+      /**
      * Model Events
      * Automatically dispatch events when reservation is created or cancelled
      */

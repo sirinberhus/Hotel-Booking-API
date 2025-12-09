@@ -28,7 +28,7 @@ A robust RESTful API for managing hotels, rooms, and reservations. This project 
 *   **Smart Reservation System:**
     *   **Concurrency Safe:** Uses `DB::transaction` and `lockForUpdate()` to prevent double-booking race conditions.
     *   **Overlap Protection:** Strict validation logic ensures a room cannot be booked twice for the same dates.
-    *   **Event-Driven Status:** Automatically updates Room status to `booked` upon reservation creation using Model Events and Listeners.
+    *   **Event-Driven Status:** Automatically updates Room status to `booked` and `available` using Model Events and Listeners.
 *   **Dynamic Availability:** API calculates real-time availability based on date filters, intelligently overriding static database statuses to show accurate results to the user.
 *   **Dockerized:** Fully containerized setup for easy deployment.
 
@@ -65,7 +65,8 @@ Copy the example environment file.
 ```bash
 cp .env.example .env
 ```
-Now, open the .env file and configure your database credentials (DB_DATABASE, DB_USERNAME, DB_PASSWORD).
+Now, open the .env file and configure your database credentials 
+(DB_DATABASE, DB_USERNAME, DB_PASSWORD).
 
 ### 3. Start Containers
 Build and start the application in detached mode.
@@ -75,18 +76,18 @@ docker compose up -d --build
 ### 4. Install Dependencies
 Run composer inside the container.
 ```bash
-docker-compose exec app composer install
+docker compose exec app composer install
 ```
 ### 5.Generate Key
 ```bash
-docker-compose exec app php artisan key:generate
+docker compose exec app php artisan key:generate
 ```
 ### 6.Migrate & Seed 
 This command sets up the database and runs the custom HotelSeeder and ReservationSeeder. It creates:
 - 5 Hotels with 10 Rooms each.
 - Reservations in various states to demonstrate filtering logic.
 ```bash
-docker-compose exec app php artisan migrate:fresh --seed
+docker compose exec app php artisan migrate:fresh --seed
 ```
 ## Architecture and Design
 
@@ -99,7 +100,7 @@ The requirements state: "When a reservation is created, the room status should u
 - The Solution for Searching: Since a room booked for next year is technically available today, the GET /rooms endpoint logic ignores the static DB status when filtering by date. If the Controller verifies the room is free for the requested dates, the API Resource dynamically returns status: "available".
 
 ### 3. Service Layer Pattern
-Business logic (locking, overlap checks, transaction management) is decoupled from the Controller and placed into ReservationService. This keeps Controllers "thin" and readable.
+Business logic (locking, overlap checks, transaction management) is decoupled from the Controller and placed into ReservationService. This keeps Controllers thin and readable.
 
 ## API Endpoints
 

@@ -24,7 +24,7 @@ class ReservationFactory extends Factory
             'guest_name' => fake()->name(),
             'guest_email' => fake()->email(),
             'start_date' => $start->format('Y-m-d'),
-            'end_date' => $start->copy()->addDays(rand(2,5))->format('Y-m-d'),
+            'end_date' => $start->copy()->addDays(rand(2, 5))->format('Y-m-d'),
             'status' => 'pending'
         ];
     }
